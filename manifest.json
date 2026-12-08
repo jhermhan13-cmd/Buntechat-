@@ -1,0 +1,16 @@
+{
+  "name": "Buntechat",
+  "short_name": "Buntechat",
+  "start_url": "/Buntechat-/",
+  "scope": "/Buntechat-/",
+  "display": "standalone",
+  "background_color": "#120824",
+  "theme_color": "#ff2a85",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
