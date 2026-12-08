@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buntechat</title>
+  <style>
+    :root {
+      --bg-1: #120624;
+      --bg-2: #240944;
+      --accent: #ff2a85;
+      --accent-2: #00f5d4;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), #0b132b);
+      color: #ffffff;
+      padding: 14px;
+      transition: background 0.35s ease;
+    }
+
+    body.mood-fiesta {
+      background: linear-gradient(135deg, #3a0ca3, #f72585, #4361ee);
+    }
+
+    body.mood-tranqui {
+      background: linear-gradient(135deg, #073b4c, #118ab2, #06d6a0);
+    }
+
+    body.mood-karaoke {
+      background: linear-gradient(135deg, #2b094e, #7209b7, #f72585);
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: var(--accent-2);
+    }
+
+    .btn-lock {
+      background: #ff1e42;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .moods, .stickers, .effects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-weight: 600;
+      transition: transform 0.12s ease;
+    }
+
+    button:active {
+      transform: scale(0.94);
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .send-btn {
+      background: var(--accent-2);
+      color: #08131a;
+      font-weight: 800;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .msg {
+      background: rgba(255, 42, 133, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+    }
+
+    .anim-bounce {
+      animation: bounce 0.8s ease infinite;
+    }
+
+    .anim-shake {
+      animation: shake 0.45s linear infinite;
+    }
+
+    .anim-glow {
+      box-shadow: 0 0 14px var(--accent-2);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    .row-input {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .lock-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 20, 0.96);
+      z-index: 99;
+      padding: 24px;
+      text-align: center;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lock-screen.show {
+      display: flex;
+    }
+
+    .timer {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #ff4d6d;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">BUNTECHAT</div>
+      <button class="btn-lock" onclick="activarBloqueo()">Probar 2h</button>
+    </div>
+
+    <div class="card">
+      <strong>Estado de ánimo (cambia el color)</strong>
+      <div class="moods">
+        <button class="chip active" onclick="setMood('', this)">Neón</button>
+        <button class="chip" onclick="setMood('mood-fiesta', this)">Fiesta</button>
+        <button class="chip" onclick="setMood('mood-tranqui', this)">Tranqui</button>
+        <button class="chip" onclick="setMood('mood-karaoke', this)">Karaoke</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Chat con movimiento y stickers</strong>
+      <div class="effects">
+        <button class="chip active" onclick="setEffect('anim-bounce', this)">Rebote</button>
+        <button class="chip" onclick="setEffect('anim-shake', this)">Vibración</button>
+        <button class="chip" onclick="setEffect('anim-glow', this)">Brillo</button>
+      </div>
+      <div class="stickers">
+        <button class="chip" onclick="enviarSticker('🎉')">🎉</button>
+        <button class="chip" onclick="enviarSticker('🎤')">🎤</button>
+        <button class="chip" onclick="enviarSticker('🔥')">🔥</button>
+        <button class="chip" onclick="enviarSticker('🌈')">🌈</button>
+      </div>
+      <div class="row-input">
+        <input id="msgInput" type="text" placeholder="Escribe algo..." />
+        <button class="send-btn" onclick="enviarTexto()">Enviar</button>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg anim-bounce">¡Bienvenido a Buntechat! Elige un efecto y envía algo.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Karaoke Global</strong>
+      <p id="karaokePartner" style="margin:6px 0 10px; font-size:0.9rem;">Sala abierta con: <b>Sofía (Colombia)</b> — Tema: Pop Latino</p>
+      <button class="send-btn" onclick="cambiarDueto()">Cambiar dueto</button>
+    </div>
+  </div>
+
+  <div class="lock-screen" id="lockScreen">
+    <h2>Cuenta en pausa por 2 horas</h2>
+    <p>No completaste la dinámica diaria a tiempo.</p>
+    <div class="timer" id="timerText">02:00:00</div>
+    <button class="chip" onclick="cerrarBloqueo()">Cerrar vista de prueba</button>
+  </div>
+
+  <script>
+    let efectoActual = 'anim-bounce';
+    let segundosRestantes = 2 * 60 * 60;
+    let intervalo = null;
+
+    const duetistas = [
+      'Lucas (México) — Rock en español',
+      'Camila (Argentina) — Balada pop',
+      'Mateo (España) — Electrónica',
+      'Valeria (Chile) — Urbano'
+    ];
+    let idxDueto = 0;
+
+    function setMood(clase, btn) {
+      document.body.className = clase;
+      document.querySelectorAll('.moods .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function setEffect(clase, btn) {
+      efectoActual = clase;
+      document.querySelectorAll('.effects .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function agregarBurbuja(contenido) {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = `msg ${efectoActual}`;
+      div.textContent = contenido;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function enviarTexto() {
+      const input = document.getElementById('msgInput');
+      const texto = input.value.trim();
+      if (!texto) return;
+      agregarBurbuja(texto);
+      input.value = '';
+    }
+
+    function enviarSticker(sticker) {
+      agregarBurbuja(`${sticker} ¡Sticker enviado!`);
+    }
+
+    function cambiarDueto() {
+      idxDueto = (idxDueto + 1) % duetistas.length;
+      document.getElementById('karaokePartner').innerHTML = `Sala abierta con: <b>${duetistas[idxDueto]}</b>`;
+    }
+
+    function formatearTiempo(seg) {
+      const h = String(Math.floor(seg / 3600)).padStart(2, '0');
+      const m = String(Math.floor((seg % 3600) / 60)).padStart(2, '0');
+      const s = String(seg % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function activarBloqueo() {
+      document.getElementById('lockScreen').classList.add('show');
+      clearInterval(intervalo);
+      intervalo = setInterval(() => {
+        if (segundosRestantes > 0) segundosRestantes--;
+        document.getElementById('timerText').textContent = formatearTiempo(segundosRestantes);
+      }, 1000);
+    }
+
+    function cerrarBloqueo() {
+      document.getElementById('lockScreen').classList.remove('show');
+    }
+  </script>
+</body>
+</html>
