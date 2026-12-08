@@ -203,6 +203,10 @@
     }
   </style>
 </head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#120824">
+<meta name="mobile-web-app-capable" content="yes">
+
 <body>
   <div class="app">
     <div class="topbar">
@@ -327,5 +331,11 @@
       document.getElementById('lockScreen').classList.remove('show');
     }
   </script>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js");
+  }
+</script>
 </body>
+
 </html>
